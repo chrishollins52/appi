@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ask Guru - AI-Powered Wave & Scalp Care</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styles for the Inter font and futuristic color scheme */
+        body {
+            font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth;
+            background-color: #1a1a2e; /* Deep Space Blue/Purple Background */
+            color: #e0e0e0; /* Light Gray text */
+        }
+        /* Style for interactive buttons/links */
+        .btn-primary {
+            @apply inline-block px-8 py-3 text-lg font-semibold text-white bg-gradient-to-r from-cyan-500 to-blue-600 rounded-full shadow-lg hover:from-cyan-600 hover:to-blue-700 transition duration-300 ease-in-out transform hover:scale-105;
+        }
+        .btn-secondary {
+            @apply inline-block px-8 py-3 text-lg font-semibold text-cyan-400 border-2 border-cyan-400 rounded-full hover:bg-cyan-900 hover:bg-opacity-20 transition duration-300 ease-in-out transform hover:scale-105;
+        }
+        .section-heading {
+            @apply text-5xl font-extrabold text-white mb-6;
+        }
+        .card {
+            @apply bg-gray-900 bg-opacity-70 backdrop-blur-md rounded-xl shadow-lg p-8 transform transition-transform duration-300 hover:scale-105 hover:shadow-2xl border border-gray-700;
+        }
+        /* Keyframes for animations */
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes pulseSlow {
+            0%, 100% { transform: scale(1); opacity: 0.1; }
+            50% { transform: scale(1.2); opacity: 0.2; }
+        }
+        .animate-fade-in-down { animation: fadeInDown 1s ease-out forwards; }
+        .animate-fade-in-up { animation: fadeInUp 1s ease-out forwards; animation-delay: 0.3s; }
+        .animate-fade-in { animation: fadeIn 1s ease-out forwards; animation-delay: 0.6s; }
+        .animate-pulse-slow { animation: pulseSlow 6s infinite ease-in-out; }
+
+        /* Slideshow specific styles */
+        .slideshow-container {
+            position: relative;
+            max-width: 800px;
+            margin: auto;
+            border-radius: 1rem; /* rounded-xl */
+            overflow: hidden;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05); /* shadow-lg */
+            border: 1px solid #4a4a4a; /* border-gray-700 */
+        }
+        .mySlides {
+            display: none;
+        }
+        .mySlides img {
+            width: 100%;
+            display: block;
+            border-radius: 1rem; /* Inherit from container */
+        }
+        .prev, .next {
+            cursor: pointer;
+            position: absolute;
+            top: 50%;
+            width: auto;
+            padding: 16px;
+            margin-top: -22px;
+            color: white;
+            font-weight: bold;
+            font-size: 18px;
+            transition: 0.6s ease;
+            border-radius: 0 3px 3px 0;
+            user-select: none;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+        .next {
+            right: 0;
+            border-radius: 3px 0 0 3px;
+        }
+        .prev:hover, .next:hover {
+            background-color: rgba(0, 0, 0, 0.8);
+        }
+        .text-slide {
+            color: #f2f2f2;
+            font-size: 15px;
+            padding: 8px 12px;
+            position: absolute;
+            bottom: 8px;
+            width: 100%;
+            text-align: center;
+            background-color: rgba(0, 0, 0, 0.6);
+            border-radius: 0 0 1rem 1rem;
+        }
+        .dots-container {
+            text-align: center;
+            padding: 20px;
+        }
+        .dot {
+            cursor: pointer;
+            height: 15px;
+            width: 15px;
+            margin: 0 2px;
+            background-color: #bbb;
+            border-radius: 50%;
+            display: inline-block;
+            transition: background-color 0.6s ease;
+        }
+        .active-dot, .dot:hover {
+            background-color: #717171;
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            backdrop-filter: blur(5px);
+        }
+        .modal-content {
+            background-color: #1f2937; /* gray-800 */
+            padding: 2rem;
+            border-radius: 1rem; /* rounded-xl */
+            max-width: 600px;
+            width: 90%;
+            border: 1px solid #4b5563; /* gray-600 */
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            position: relative;
+        }
+        .modal-close-btn {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: none;
+            border: none;
+            color: #9ca3af; /* gray-400 */
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        .modal-close-btn:hover {
+            color: #e5e7eb; /* gray-200 */
+        }
+
+        /* Toast Notification Styles */
+        #toast-notification {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #10b981; /* green-500 */
+            color: white;
+            padding: 12px 24px;
+            border-radius: 9999px; /* rounded-full */
+            z-index: 1001;
+            opacity: 0;
+            transition: opacity 0.5s, transform 0.5s;
+        }
+        #toast-notification.show {
+            opacity: 1;
+            transform: translate(-50%, -10px);
+        }
+
+        /* Health Meter Style */
+        .health-meter-container {
+            @apply w-full bg-gray-700 rounded-full h-8 border-2 border-gray-500 overflow-hidden;
+        }
+        .health-meter-bar {
+            @apply h-full rounded-full text-center text-white font-bold flex items-center justify-center transition-all duration-1000 ease-out;
+        }
+        /* New styles for the Gauntlet section */
+        .text-neon {
+            text-shadow: 0 0 5px #38bdf8, 0 0 10px #38bdf8, 0 0 15px #38bdf8, 0 0 20px #38bdf8;
+        }
+        .glass-card {
+            background-color: rgba(45, 55, 72, 0.4);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1), 0 1px 3px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .glass-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.2), 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .purchase-btn {
+            background: linear-gradient(145deg, #38bdf8, #1e40af);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .purchase-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px #38bdf8;
+        }
+        .waver-photo {
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+        .waver-photo:hover {
+            transform: scale(1.1);
+        }
+        .modal {
+            display: none;
+        }
+        .modal.active {
+            display: flex;
+        }
+    </style>
+</head>
+<body class="text-gray-100">
+
+    <!-- Navigation Bar -->
+    <nav class="bg-gray-900 bg-opacity-80 backdrop-blur-md shadow-lg py-4 px-6 md:px-12 fixed w-full z-20 top-0 border-b border-gray-700">
+        <div class="container mx-auto flex justify-between items-center">
+            <a href="#home" class="flex items-center space-x-2">
+                <!-- Guru Brushes SVG Logo -->
+                <svg width="40" height="40" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-10 h-10">
+                    <path d="M50 0C22.386 0 0 22.386 0 50C0 77.614 22.386 100 50 100C77.614 100 100 77.614 100 50C100 22.386 77.614 0 50 0ZM50 10C72.091 10 90 27.909 90 50C90 72.091 72.091 90 50 90C27.909 90 10 72.091 10 50C10 27.909 27.909 10 50 10Z" fill="url(#paint0_linear)"/>
+                    <path d="M50 20L75 50L50 80L25 50L50 20Z" fill="url(#paint1_linear)"/>
+                    <path d="M50 35L65 50L50 65L35 50L50 35Z" fill="url(#paint2_linear)"/>
+                    <defs>
+                        <linearGradient id="paint0_linear" x1="50" y1="0" x2="50" y2="100" gradientUnits="userSpaceOnUse">
+                            <stop stop-color="#342e5d"/>
+                            <stop offset="1" stop-color="#1a1a2e"/>
+                        </linearGradient>
+                        <linearGradient id="paint1_linear" x1="50" y1="20" x2="50" y2="80" gradientUnits="userSpaceOnUse">
+                            <stop stop-color="#00ffff"/>
+                            <stop offset="1" stop-color="#007bff"/>
+                        </linearGradient>
+                        <linearGradient id="paint2_linear" x1="50" y1="35" x2="50" y2="65" gradientUnits="userSpaceOnUse">
+                            <stop stop-color="#ff00ff"/>
+                            <stop offset="1" stop-color="#8e24aa"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <span class="text-3xl font-bold text-cyan-400 tracking-wide">ASK GURU</span>
+            </a>
+            <div class="hidden md:flex space-x-8">
+                <a href="#home" class="text-gray-300 hover:text-cyan-400 transition duration-300">Home</a>
+                <a href="#guru-tools" class="text-gray-300 hover:text-cyan-400 transition duration-300">Guru Tools</a>
+                <a href="#wave-journey-planner" class="text-gray-300 hover:text-cyan-400 transition duration-300">Wave Journey</a>
+                <a href="#community" class="text-gray-300 hover:text-cyan-400 transition duration-300">Community</a>
+                <a href="#products" class="text-gray-300 hover:text-cyan-400 transition duration-300">Products</a>
+                <a href="#contact" class="text-gray-300 hover:text-cyan-400 transition duration-300">Contact</a>
+            </div>
+            <!-- Mobile Menu Button -->
+            <button id="mobile-menu-btn" class="md:hidden text-gray-300 focus:outline-none">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path>
+                </svg>
+            </button>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden mt-4 space-y-2 bg-gray-800 bg-opacity-90 rounded-lg p-4">
+            <a href="#home" class="block text-gray-300 hover:text-cyan-400 transition duration-300 py-2 px-4 rounded-md">Home</a>
+            <a href="#guru-tools" class="block text-gray-300 hover:text-cyan-400 transition duration-300 py-2 px-4 rounded-md">Guru Tools</a>
+            <a href="#wave-journey-planner" class="block text-gray-300 hover:text-cyan-400 transition duration-300 py-2 px-4 rounded-md">Wave Journey</a>
+            <a href="#community" class="block text-gray-300 hover:text-cyan-400 transition duration-300 py-2 px-4 rounded-md">Community</a>
+            <a href="#products" class="block text-gray-300 hover:text-cyan-400 transition duration-300 py-2 px-4 rounded-md">Products</a>
+            <a href="#contact" class="block text-gray-300 hover:text-cyan-400 transition duration-300 py-2 px-4 rounded-md">Contact</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="relative bg-gradient-to-br from-indigo-900 to-purple-900 text-white min-h-screen flex items-center justify-center pt-20 pb-10 overflow-hidden">
+        <div class="absolute inset-0 z-0">
+            <!-- Background futuristic shapes/particles (for visual flair) -->
+            <div class="absolute top-1/4 left-1/4 w-48 h-48 bg-cyan-400 opacity-10 rounded-full animate-pulse-slow"></div>
+            <div class="absolute bottom-1/3 right-1/3 w-32 h-32 bg-purple-400 opacity-10 rounded-full animate-pulse-slow delay-200"></div>
+            <div class="absolute top-2/3 right-1/4 w-64 h-64 bg-fuchsia-400 opacity-10 rounded-full animate-pulse-slow delay-400"></div>
+            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-blue-500 opacity-5 rounded-full filter blur-3xl"></div>
+        </div>
+        <div class="container mx-auto text-center px-4 relative z-10 max-w-4xl">
+            <div class="mb-8 animate-fade-in-down">
+                <svg width="100" height="100" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" class="mx-auto w-24 h-24">
+                    <path d="M50 20L75 50L50 80L25 50L50 20Z" fill="url(#heroPaint1_linear)"/>
+                    <path d="M50 35L65 50L50 65L35 50L50 35Z" fill="url(#heroPaint2_linear)"/>
+                    <defs>
+                        <linearGradient id="heroPaint1_linear" x1="50" y1="20" x2="50" y2="80" gradientUnits="userSpaceOnUse">
+                            <stop stop-color="#00ffff"/>
+                            <stop offset="1" stop-color="#007bff"/>
+                        </linearGradient>
+                        <linearGradient id="heroPaint2_linear" x1="50" y1="35" x2="50" y2="65" gradientUnits="userSpaceOnUse">
+                            <stop stop-color="#ff00ff"/>
+                            <stop offset="1" stop-color="#8e24aa"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+            </div>
+            <h1 class="text-6xl md:text-8xl font-extrabold leading-tight mb-6 animate-fade-in-down drop-shadow-lg">
+                <span class="text-fuchsia-400">Ask</span> <span class="text-cyan-400">Guru</span>
+            </h1>
+            <p class="text-xl md:text-2xl mb-8 opacity-90 animate-fade-in-up">
+                Your AI-powered guide to flawless waves and ultimate scalp health.
+            </p>
+            <!-- Main Search Bar -->
+            <form id="main-ask-guru-form" class="mt-8 animate-fade-in">
+                <div class="relative w-full max-w-2xl mx-auto">
+                    <input type="text" id="main-ai-question" class="w-full text-lg py-4 pl-6 pr-16 rounded-full bg-gray-800 bg-opacity-70 border-2 border-gray-600 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500" placeholder="Ask anything about waves, products, or techniques..." required>
+                    <button type="submit" class="absolute top-1/2 right-3 transform -translate-y-1/2 p-2 bg-gradient-to-r from-cyan-500 to-blue-600 rounded-full text-white hover:from-cyan-600 hover:to-blue-700">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                    </button>
+                </div>
+            </form>
+
+            <!-- Main AI Response Area -->
+            <div id="main-ai-response-container" class="mt-8 p-6 bg-gray-800 bg-opacity-70 backdrop-blur-sm rounded-xl shadow-lg border border-gray-700 text-left hidden max-w-4xl mx-auto">
+                <p class="text-gray-300 text-sm italic mb-2">Ask Guru says:</p>
+                <div id="main-ai-response" class="text-white"></div>
+                <div id="main-ai-loading-indicator" class="mt-4 text-center text-fuchsia-400 hidden">
+                    <p>Consulting the Guru... Please wait.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Guru Tools Section -->
+    <section id="guru-tools" class="py-16 md:py-24 bg-gray-900">
+        <div class="container mx-auto px-4 text-center">
+            <h2 class="section-heading">Guru Tools</h2>
+            <p class="text-xl text-gray-300 mb-12">Interactive AI tools to elevate your wave game and scalp care.</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+                <!-- Scalp Analyzer Card -->
+                <div class="card text-left">
+                    <img src="https://placehold.co/600x400/6366f1/ffffff?text=Scalp+Health+Analyzer" alt="Scalp Health Analyzer" class="rounded-lg mb-4 w-full h-auto border border-purple-600">
+                    <h3 class="text-xl font-bold mb-2 text-purple-400">AI Scalp Health Analyzer</h3>
+                    <p class="text-gray-300 mb-4">Answer a few questions and let our AI analyze your scalp's condition, providing a health score and personalized advice.</p>
+                    <a href="javascript:void(0)" onclick="openModal('scalp-analyzer-modal')" class="text-purple-400 hover:underline font-semibold">Launch Analyzer &rarr;</a>
+                </div>
+                <!-- DIY Formulas Card -->
+                <div class="card text-left">
+                    <img src="https://placehold.co/600x400/ef4444/ffffff?text=DIY+Product+Recipes" alt="DIY Product Recipes" class="rounded-lg mb-4 w-full h-auto border border-red-600">
+                    <h3 class="text-xl font-bold mb-2 text-fuchsia-400">DIY Natural Product Recipes</h3>
+                    <p class="text-gray-300 mb-4">Ask our AI for recipes to create your own all-natural wave products using simple, common ingredients.</p>
+                    <a href="javascript:void(0)" onclick="openModal('eco-formulas-modal')" class="text-fuchsia-400 hover:underline font-semibold">Get Recipes &rarr;</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Personalized Wave Journey Section -->
+    <section id="wave-journey-planner" class="py-16 md:py-24 bg-gray-950 text-white">
+        <div class="container mx-auto px-4 text-center max-w-4xl">
+            <h2 class="section-heading">Your Personalized Wave Journey ✨</h2>
+            <p class="text-xl text-gray-300 mb-12">Let the Guru AI craft a custom wave routine just for you!</p>
+            <div class="bg-gray-800 bg-opacity-70 backdrop-blur-sm rounded-xl shadow-lg p-8 border border-gray-700 text-left">
+                <h3 class="text-3xl font-bold text-cyan-400 mb-6">Build Your Routine</h3>
+                <form id="wave-routine-form">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <label for="wave-stage" class="block text-gray-200 text-sm font-bold mb-2">Current Wave Stage:</label>
+                            <select id="wave-stage" class="shadow appearance-none border border-gray-600 rounded w-full py-3 px-4 bg-gray-700 text-gray-100 leading-tight focus:outline-none focus:ring-2 focus:ring-cyan-500" required>
+                                <option value="">Select your stage</option>
+                                <option value="Beginner (just started)">Beginner (just started)</option>
+                                <option value="Intermediate (waves forming)">Intermediate (waves forming)</option>
+                                <option value="Advanced (consistent waves)">Advanced (consistent waves)</option>
+                                <option value="Wolfing (growing hair for deeper waves)">Wolfing (growing hair for deeper waves)</option>
+                                <option value="Maintaining (keeping waves sharp)">Maintaining (keeping waves sharp)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="desired-pattern" class="block text-gray-200 text-sm font-bold mb-2">Desired Wave Pattern:</label>
+                            <select id="desired-pattern" class="shadow appearance-none border border-gray-600 rounded w-full py-3 px-4 bg-gray-700 text-gray-100 leading-tight focus:outline-none focus:ring-2 focus:ring-cyan-500" required>
+                                <option value="">Select your goal pattern</option>
+                                <option value="360 Waves (Classic)">360 Waves (Classic)</option>
+                                <option value="540 Waves (Diagonal)">540 Waves (Diagonal)</option>
+                                <option value="720 Waves (Swirl)">720 Waves (Swirl)</option>
+                                <option value="Beehive Connection">Beehive Connection</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label for="hair-type" class="block text-gray-200 text-sm font-bold mb-2">Hair Texture:</label>
+                        <select id="hair-type" class="shadow appearance-none border border-gray-600 rounded w-full py-3 px-4 bg-gray-700 text-gray-100 leading-tight focus:outline-none focus:ring-2 focus:ring-cyan-500" required>
+                                <option value="">Select your hair type</option>
+                                <option value="Coarse/Thick">Coarse/Thick</option>
+                                <option value="Medium">Medium</option>
+                                <option value="Fine/Soft">Fine/Soft</option>
+                        </select>
+                    </div>
+                    <div class="mb-6">
+                        <label for="wave-goal" class="block text-gray-200 text-sm font-bold mb-2">Your Wave Goals (e.g., deeper waves, fixing forks, more shine):</label>
+                        <textarea id="wave-goal" rows="4" class="shadow appearance-none border border-gray-600 rounded w-full py-3 px-4 bg-gray-700 text-gray-100 leading-tight focus:outline-none focus:ring-2 focus:ring-cyan-500" placeholder="I want to get my crown spinning and connect my waves." required></textarea>
+                    </div>
+                    <button type="submit" class="btn-primary w-full">Get My Custom Routine ✨</button>
+                </form>
+                <div id="routine-loading-indicator" class="mt-4 text-center text-cyan-400 hidden">
+                    <p>Generating your custom wave journey... Please wait.</p>
+                </div>
+                <div id="routine-response-container" class="mt-6 p-4 bg-gray-700 rounded-lg hidden">
+                    <p class="text-gray-300 text-sm italic">Your Guru Routine:</p>
+                    <div id="routine-response" class="text-white mt-2 prose prose-invert max-w-none"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- The Gauntlet - Competitive Waver Section -->
+    <section id="the-gauntlet" class="py-16 md:py-24 bg-gray-900 text-white">
+        <div class="container mx-auto px-4 text-center">
+            <h2 class="text-6xl md:text-8xl font-black text-neon animate-pulse uppercase mb-4 drop-shadow-lg">The Gauntlet</h2>
+            <p class="text-lg md:text-xl mb-12 text-gray-400">Prove your dominance. Earn your rank.</p>
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-6 max-w-7xl mx-auto">
+                <!-- Waver Cards - Coded with placeholders to show the functionality -->
+                <div class="p-2 waver-card cursor-pointer glass-card rounded-3xl" onclick="showWaverDetails(1)">
+                    <img src="https://placehold.co/400x400/1f2937/d1d5db?text=Waver+1" class="w-full h-auto rounded-xl waver-photo shadow-xl mb-2" alt="Waver 1 Photo">
+                    <p class="text-center font-bold text-sm md:text-base">Waver 1</p>
+                </div>
+                <div class="p-2 waver-card cursor-pointer glass-card rounded-3xl" onclick="showWaverDetails(2)">
+                    <img src="https://placehold.co/400x400/1f2937/d1d5db?text=Waver+2" class="w-full h-auto rounded-xl waver-photo shadow-xl mb-2" alt="Waver 2 Photo">
+                    <p class="text-center font-bold text-sm md:text-base">Waver 2</p>
+                </div>
+                <div class="p-2 waver-card cursor-pointer glass-card rounded-3xl" onclick="showWaverDetails(3)">
+                    <img src="https://placehold.co/400x400/1f2937/d1d5db?text=Waver+3" class="w-full h-auto rounded-xl waver-photo shadow-xl mb-2" alt="Waver 3 Photo">
+                    <p class="text-center font-bold text-sm md:text-base">Waver 3</p>
+                </div>
+                <div class="p-2 waver-card cursor-pointer glass-card rounded-3xl" onclick="showWaverDetails(4)">
+                    <img src="https://placehold.co/400x400/1f2937/d1d5db?text=Waver+4" class="w-full h-auto rounded-xl waver-photo shadow-xl mb-2" alt="Waver 4 Photo">
+                    <p class="text-center font-bold text-sm md:text-base">Waver 4</p>
+                </div>
+                <div class="p-2 waver-card cursor-pointer glass-card rounded-3xl" onclick="showWaverDetails(5)">
+                    <img src="https://placehold.co/400x400/1f2937/d1d5db?text=Waver+5" class="w-full h-auto rounded-xl waver-photo shadow-xl mb-2" alt="Waver 5 Photo">
+                    <p class="text-center font-bold text-sm md:text-base">Waver 5</p>
+                </div>
+                <div class="p-2 waver-card cursor-pointer glass-card rounded-3xl" onclick="showWaverDetails(6)">
+                    <img src="https://placehold.co/400x400/1f2937/d1d5db?text=Waver+6" class="w-full h-auto rounded-xl waver-photo shadow-xl mb-2" alt="Waver 6 Photo">
+                    <p class="text-center font-bold text-sm md:text-base">Waver 6</p>
+                </div>
+                <div class="p-2 waver-card cursor-pointer glass-card rounded-3xl" onclick="showWaverDetails(7)">
+                    <img src="https://placehold.co/400x400/1f2937/d1d5db?text=Waver+7" class="w-full h-auto rounded-xl waver-photo shadow-xl mb-2" alt="Waver 7 Photo">
+                    <p class="text-center font-bold text-sm md:text-base">Waver 7</p>
+                </div>
+                <div class="p-2 waver-card cursor-pointer glass-card rounded-3xl" onclick="showWaverDetails(8)">
+                    <img src="https://placehold.co/400x400/1f2937/d1d5db?text=Waver+8" class="w-full h-auto rounded-xl waver-photo shadow-xl mb-2" alt="Waver 8 Photo">
+                    <p class="text-center font-bold text-sm md:text-base">Waver 8</p>
+                </div>
+                <div class="p-2 waver-card cursor-pointer glass-card rounded-3xl" onclick="showWaverDetails(9)">
+                    <img src="https://placehold.co/400x400/1f2937/d1d5db?text=Waver+9" class="w-full h-auto rounded-xl waver-photo shadow-xl mb-2" alt="Waver 9 Photo">
+                    <p class="text-center font-bold text-sm md:text-base">Waver 9</p>
+                </div>
+                <div class="p-2 waver-card cursor-pointer glass-card rounded-3xl" onclick="showWaverDetails(10)">
+                    <img src="https://placehold.co/400x400/1f2937/d1d5db?text=Waver+10" class="w-full h-auto rounded-xl waver-photo shadow-xl mb-2" alt="Waver 10 Photo">
+                    <p class="text-center font-bold text-sm md:text-base">Waver 10</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Waver Details Modal -->
+    <div id="waverModal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <button onclick="closeModal('waverModal')" class="modal-close-btn">&times;</button>
+            <h3 id="waverName" class="text-2xl font-bold text-white mb-4 text-center"></h3>
+            <div class="text-center">
+                <p id="waverTeam" class="text-lg text-gray-300 mb-2"></p>
+                <p id="waverOrigin" class="text-lg text-gray-300"></p>
+            </div>
+        </div>
+    </div>
+    <!-- Community Section -->
+    <section id="community" class="py-16 md:py-24 bg-gradient-to-br from-indigo-900 to-purple-900 text-white">
+        <div class="container mx-auto px-4 text-center max-w-4xl">
+            <h2 class="section-heading">Community: Share & Learn</h2>
+            <p class="text-xl text-gray-300 mb-12">Connect with fellow wavers and share your wisdom.</p>
+            <div class="bg-gray-800 bg-opacity-70 backdrop-blur-sm rounded-xl shadow-lg p-8 border border-gray-700 text-left">
+                <h3 class="text-3xl font-bold text-cyan-400 mb-6">Share Your Wave Wisdom</h3>
+                <p class="text-gray-300 mb-6">Help the community grow by sharing your best wave tips or personal success stories!</p>
+                <form id="wave-tip-form">
+                    <div class="mb-4">
+                        <label for="community-name" class="block text-gray-200 text-sm font-bold mb-2">Your Name/Handle</label>
+                        <input type="text" id="community-name" class="shadow appearance-none border border-gray-600 rounded w-full py-3 px-4 bg-gray-700 text-gray-100 leading-tight focus:outline-none focus:ring-2 focus:ring-cyan-500" placeholder="Wave Lord" required>
+                    </div>
+                    <div class="mb-6">
+                        <label for="wave-content" class="block text-gray-200 text-sm font-bold mb-2">Your Tip or Story</label>
+                        <textarea id="wave-content" rows="6" class="shadow appearance-none border border-gray-600 rounded w-full py-3 px-4 bg-gray-700 text-gray-100 leading-tight focus:outline-none focus:ring-2 focus:ring-cyan-500" placeholder="My secret for deep waves is..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn-primary w-full">Submit My Wisdom</button>
+                </form>
+                <div id="form-message" class="mt-4 text-center text-sm font-semibold"></div>
+                <div class="mt-4 text-sm text-gray-400 text-center" id="user-id-display"></div>
+            </div>
+            <!-- Community Tips & Stories Display -->
+            <div class="mt-16 text-left">
+                <h3 class="text-3xl font-bold text-white mb-8 text-center">Community Wave Tips & Stories</h3>
+                <div id="community-tips-display" class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <p class="text-center text-gray-400 col-span-full" id="no-tips-message">No tips yet. Be the first to share your wisdom!</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- The Armory - Brush Sales Section -->
+    <section id="products" class="py-16 md:py-24 bg-gradient-to-br from-gray-800 to-gray-900">
+        <div class="container mx-auto px-4 text-center">
+            <h2 class="section-heading uppercase tracking-widest text-white">The Armory</h2>
+            <p class="text-xl text-gray-300 mb-12">Gear up with the tools of the trade.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Brush 1: Soft Brush -->
+                <div class="p-6 rounded-2xl bg-gray-900 shadow-lg text-center">
+                    <img src="https://placehold.co/400x400/2d3748/cbd5e0?text=SOFT+BRUSH" class="w-full h-auto rounded-lg shadow-md mb-4" alt="Soft Brush">
+                    <h3 class="text-2xl font-bold mb-2 text-white">Soft Brush</h3>
+                    <p class="text-lg text-gray-400 mb-4">$15.00</p>
+                    <button class="w-full py-3 rounded-lg text-white font-bold uppercase purchase-btn" onclick="purchaseBrush('Soft Brush')">
+                        Purchase
+                    </button>
+                </div>
+                <!-- Brush 2: Medium Brush -->
+                <div class="p-6 rounded-2xl bg-gray-900 shadow-lg text-center">
+                    <img src="https://placehold.co/400x400/2d3748/cbd5e0?text=MEDIUM+BRUSH" class="w-full h-auto rounded-lg shadow-md mb-4" alt="Medium Brush">
+                    <h3 class="text-2xl font-bold mb-2 text-white">Medium Brush</h3>
+                    <p class="text-lg text-gray-400 mb-4">$18.00</p>
+                    <button class="w-full py-3 rounded-lg text-white font-bold uppercase purchase-btn" onclick="purchaseBrush('Medium Brush')">
+                        Purchase
+                    </button>
+                </div>
+                <!-- Brush 3: Hard Brush -->
+                <div class="p-6 rounded-2xl bg-gray-900 shadow-lg text-center">
+                    <img src="https://placehold.co/400x400/2d3748/cbd5e0?text=HARD+BRUSH" class="w-full h-auto rounded-lg shadow-md mb-4" alt="Hard Brush">
+                    <h3 class="text-2xl font-bold mb-2 text-white">Hard Brush</h3>
+                    <p class="text-lg text-gray-400 mb-4">$20.00</p>
+                    <button class="w-full py-3 rounded-lg text-white font-bold uppercase purchase-btn" onclick="purchaseBrush('Hard Brush')">
+                        Purchase
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-16 md:py-24 bg-gray-950 text-white">
+        <div class="container mx-auto px-4 max-w-2xl">
+            <h2 class="section-heading text-center">Contact Us</h2>
+            <p class="text-xl text-gray-300 mb-12 text-center">We're here to help you on your journey.</p>
+            <div class="bg-gray-800 bg-opacity-70 backdrop-blur-sm rounded-xl shadow-lg p-8 border border-gray-700">
+                <form>
+                    <div class="mb-4">
+                        <label for="contact-name" class="block text-gray-200 text-sm font-bold mb-2">Name</label>
+                        <input type="text" id="contact-name" class="shadow appearance-none border border-gray-600 rounded w-full py-3 px-4 bg-gray-700 text-gray-100 leading-tight focus:outline-none focus:ring-2 focus:ring-cyan-500" placeholder="Your Name">
+                    </div>
+                    <div class="mb-4">
+                        <label for="contact-email" class="block text-gray-200 text-sm font-bold mb-2">Email</label>
+                        <input type="email" id="contact-email" class="shadow appearance-none border border-gray-600 rounded w-full py-3 px-4 bg-gray-700 text-gray-100 leading-tight focus:outline-none focus:ring-2 focus:ring-cyan-500" placeholder="you@example.com">
+                    </div>
+                    <div class="mb-6">
+                        <label for="contact-message" class="block text-gray-200 text-sm font-bold mb-2">Message</label>
+                        <textarea id="contact-message" rows="6" class="shadow appearance-none border border-gray-600 rounded w-full py-3 px-4 bg-gray-700 text-gray-100 leading-tight focus:outline-none focus:ring-2 focus:ring-cyan-500" placeholder="Your message..."></textarea>
+                    </div>
+                    <button type="submit" class="btn-primary w-full">Send Message</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-gray-400 py-10">
+        <div class="container mx-auto text-center">
+            <p class="text-lg">&copy; 2024 Ask Guru. All rights reserved.</p>
+            <div class="flex justify-center space-x-6 mt-4">
+                <a href="#" class="hover:text-cyan-400 transition-colors duration-300">Privacy Policy</a>
+                <a href="#" class="hover:text-cyan-400 transition-colors duration-300">Terms of Service</a>
+            </div>
+            <div class="flex justify-center space-x-4 mt-4">
+                <a href="#" class="text-gray-400 hover:text-cyan-400 transition-colors duration-300">
+                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07c3.252.148 4.772 1.624 4.92 4.92.058 1.266.07 1.646.07 4.85s-.012 3.584-.07 4.85c-.148 3.252-1.624 4.772-4.92 4.92-1.266.058-1.646.07-4.85.07s-3.584-.012-4.85-.07c-3.252-.148-4.772-1.624-4.92-4.92-.058-1.266-.07-1.646-.07-4.85s.012-3.584.07-4.85c.148-3.252 1.624-4.772 4.92-4.92zm0 1.488c-3.141 0-3.535.012-4.79.068-2.618.118-3.528 1.028-3.646 3.646-.056 1.255-.068 1.649-.068 4.79s.012 3.535.068 4.79c.118 2.618 1.028 3.528 3.646 3.646 1.255.056 1.649.068 4.79.068s3.535-.012 4.79-.068c2.618-.118 3.528-1.028 3.646-3.646.056-1.255.068-1.649.068-4.79s-.012-3.535-.068-4.79c-.118-2.618-1.028-3.528-3.646-3.646-1.255-.056-1.649-.068-4.79-.068zm-2.133 1.953a1.44 1.44 0 0 1-1.44 1.44c-.792 0-1.44-.648-1.44-1.44s.648-1.44 1.44-1.44c.792 0 1.44.648 1.44 1.44zm.013 3.65c.013 2.14 1.74 3.867 3.882 3.867s3.869-1.727 3.882-3.867c.014-2.142-1.726-3.87-3.882-3.87s-3.869 1.728-3.882 3.87z"/></svg>
+                </a>
+                <a href="#" class="text-gray-400 hover:text-cyan-400 transition-colors duration-300">
+                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M22.25 6.076c-.846.375-1.748.629-2.693.742.973-.585 1.72-1.508 2.072-2.607-.912.54-1.923.93-3.003 1.135C17.65 4.34 16.35 3.75 14.924 3.75c-2.793 0-5.062 2.269-5.062 5.062 0 .397.045.783.134 1.155C6.88 10.33 3.64 8.528 1.47 5.75c-.398.682-.628 1.472-.628 2.316 0 1.756.892 3.297 2.247 4.194-.828-.026-1.606-.255-2.285-.629v.064c0 2.445 1.737 4.484 4.043 4.95-.42.114-.863.176-1.319.176-.324 0-.64-.031-.947-.091.641 2.008 2.502 3.472 4.707 3.512-1.728 1.353-3.896 2.16-6.262 2.16-.407 0-.809-.024-1.206-.071 2.238 1.436 4.898 2.278 7.74 2.278 9.28 0 14.354-7.697 14.354-14.355 0-.219-.004-.438-.014-.658.988-.714 1.844-1.607 2.53-2.62z"/></svg>
+                </a>
+                <a href="#" class="text-gray-400 hover:text-cyan-400 transition-colors duration-300">
+                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07c3.252.148 4.772 1.624 4.92 4.92.058 1.266.07 1.646.07 4.85s-.012 3.584-.07 4.85c-.148 3.252-1.624 4.772-4.92 4.92-1.266.058-1.646.07-4.85.07s-3.584-.012-4.85-.07c-3.252-.148-4.772-1.624-4.92-4.92-.058-1.266-.07-1.646-.07-4.85s.012-3.584.07-4.85c.148-3.252 1.624-4.772 4.92-4.92z"/></svg>
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modals (Initially Hidden) -->
+    <!-- Scalp Analyzer Modal -->
+    <div id="scalp-analyzer-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <button onclick="closeModal('scalp-analyzer-modal')" class="modal-close-btn">&times;</button>
+            <h3 class="text-2xl font-bold text-white mb-4 text-center">AI Scalp Health Analyzer</h3>
+            <p class="text-gray-300 text-sm mb-4">Answer these quick questions to get your personalized scalp health report.</p>
+            <form id="scalp-analyzer-form">
+                <div class="mb-4">
+                    <label for="scalp-issue" class="block text-gray-200 text-sm font-bold mb-2">Primary Scalp Concern:</label>
+                    <select id="scalp-issue" class="shadow appearance-none border border-gray-600 rounded w-full py-3 px-4 bg-gray-700 text-gray-100 leading-tight focus:outline-none focus:ring-2 focus:ring-cyan-500" required>
+                        <option value="">Select an issue</option>
+                        <option value="Dandruff/Flakiness">Dandruff/Flakiness</option>
+                        <option value="Itchiness/Irritation">Itchiness/Irritation</option>
+                        <option value="Dry Scalp">Dry Scalp</option>
+                        <option value="Oily Scalp">Oily Scalp</option>
+                        <option value="Hair Thinning">Hair Thinning</option>
+                        <option value="General Health Check">General Health Check</option>
+                    </select>
+                </div>
+                <div class="mb-4">
+                    <label for="scalp-history" class="block text-gray-200 text-sm font-bold mb-2">History/Habits:</label>
+                    <textarea id="scalp-history" rows="3" class="shadow appearance-none border border-gray-600 rounded w-full py-3 px-4 bg-gray-700 text-gray-100 leading-tight focus:outline-none focus:ring-2 focus:ring-cyan-500" placeholder="e.g., I wash my hair daily, I use heat styling, I've had this issue for 3 months."></textarea>
+                </div>
+                <button type="submit" class="btn-primary w-full">Analyze My Scalp</button>
+            </form>
+            <div id="scalp-loading-indicator" class="mt-4 text-center text-purple-400 hidden">
+                <p>Analyzing your data... Please wait.</p>
+            </div>
+            <div id="scalp-response-container" class="mt-6 p-4 bg-gray-700 rounded-lg hidden">
+                <p class="text-gray-300 text-sm italic">Scalp Guru's Report:</p>
+                <div id="scalp-response" class="text-white mt-2 prose prose-invert max-w-none"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DIY Formulas Modal -->
+    <div id="eco-formulas-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <button onclick="closeModal('eco-formulas-modal')" class="modal-close-btn">&times;</button>
+            <h3 class="text-2xl font-bold text-white mb-4 text-center">DIY Natural Product Recipes</h3>
+            <p class="text-gray-300 text-sm mb-4">What kind of natural wave product would you like to make?</p>
+            <form id="eco-formulas-form">
+                <div class="mb-4">
+                    <label for="recipe-request" class="block text-gray-200 text-sm font-bold mb-2">Tell me what you need:</label>
+                    <textarea id="recipe-request" rows="3" class="shadow appearance-none border border-gray-600 rounded w-full py-3 px-4 bg-gray-700 text-gray-100 leading-tight focus:outline-none focus:ring-2 focus:ring-cyan-500" placeholder="e.g., A pomade for hold and shine, a moisturizing hair cream for dry waves."></textarea>
+                </div>
+                <button type="submit" class="btn-primary w-full">Generate Recipe</button>
+            </form>
+            <div id="recipes-loading-indicator" class="mt-4 text-center text-fuchsia-400 hidden">
+                <p>Crafting your formula... Please wait.</p>
+            </div>
+            <div id="recipes-response-container" class="mt-6 p-4 bg-gray-700 rounded-lg hidden">
+                <p class="text-gray-300 text-sm italic">Your Guru Recipe:</p>
+                <div id="recipes-response" class="text-white mt-2 prose prose-invert max-w-none"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast-notification" class="hidden"></div>
+    
+    <!-- Firebase Imports & Main Script -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Firebase-related variables
+        let db;
+        let auth;
+        let userId = null;
+        let isAuthReady = false;
+        
+        // Use global variables provided by the canvas environment
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {};
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        // --- Firebase Initialization & Authentication ---
+        async function setupFirebase() {
+            try {
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+                
+                // Sign in with the provided custom token or anonymously
+                await signInWithCustomToken(auth, initialAuthToken)
+                .catch(async (error) => {
+                    // If custom token fails (e.g., expired), sign in anonymously
+                    console.error("Custom token sign-in failed, falling back to anonymous.");
+                    await signInAnonymously(auth);
+                });
+                
+                // Auth state listener
+                onAuthStateChanged(auth, (user) => {
+                    if (user) {
+                        userId = user.uid;
+                        isAuthReady = true;
+                        document.getElementById('user-id-display').textContent = `Your User ID: ${userId}`;
+                        // Now that we are authenticated, set up the real-time listener for community tips
+                        setupCommunityListener();
+                    } else {
+                        userId = null;
+                        isAuthReady = true;
+                        document.getElementById('user-id-display').textContent = `Signed in anonymously.`;
+                        setupCommunityListener();
+                    }
+                });
+
+            } catch (error) {
+                console.error("Error setting up Firebase:", error);
+            }
+        }
+        
+        // --- Community Section Firestore Listener ---
+        function setupCommunityListener() {
+            if (!isAuthReady || !db) return;
+
+            const communityTipsRef = collection(db, 'artifacts', appId, 'public', 'data', 'wave_tips');
+            const q = query(communityTipsRef, orderBy('timestamp', 'desc'));
+
+            onSnapshot(q, (snapshot) => {
+                const tipsDisplay = document.getElementById('community-tips-display');
+                tipsDisplay.innerHTML = ''; // Clear previous content
+                const noTipsMessage = document.getElementById('no-tips-message');
+                if (noTipsMessage) noTipsMessage.remove();
+
+                if (snapshot.empty) {
+                    tipsDisplay.innerHTML = '<p class="text-center text-gray-400 col-span-full" id="no-tips-message">No tips yet. Be the first to share your wisdom!</p>';
+                } else {
+                    snapshot.forEach(doc => {
+                        const tip = doc.data();
+                        const tipElement = document.createElement('div');
+                        tipElement.className = 'card text-left';
+                        tipElement.innerHTML = `
+                            <p class="text-gray-300 text-sm italic mb-2">By: ${tip.name} (${tip.userId})</p>
+                            <div class="text-white">${tip.content}</div>
+                        `;
+                        tipsDisplay.appendChild(tipElement);
+                    });
+                }
+            });
+        }
+        
+        // --- Form Submissions and AI Calls ---
+        
+        // Helper function for exponential backoff retry
+        const fetchWithRetry = async (url, options, retries = 3, delay = 1000) => {
+            try {
+                const response = await fetch(url, options);
+                if (response.status === 429 && retries > 0) {
+                    console.warn(`Too many requests. Retrying in ${delay / 1000}s...`);
+                    await new Promise(res => setTimeout(res, delay));
+                    return fetchWithRetry(url, options, retries - 1, delay * 2);
+                }
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return response.json();
+            } catch (error) {
+                if (retries > 0) {
+                    console.error(`Fetch failed. Retrying in ${delay / 1000}s...`);
+                    await new Promise(res => setTimeout(res, delay));
+                    return fetchWithRetry(url, options, retries - 1, delay * 2);
+                } else {
+                    throw error;
+                }
+            }
+        };
+
+        // Function to make the AI call with search grounding
+        async function callGuruAI(prompt, useSearchGrounding = true) {
+            const systemPrompt = "You are Ask Guru, an AI-powered guide for wave and scalp care. Provide expert, compassionate, and practical advice. Format your responses with clear headings and bullet points where helpful.";
+            const apiKey = ""; 
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+
+            const payload = {
+                contents: [{ parts: [{ text: prompt }] }],
+                systemInstruction: {
+                    parts: [{ text: systemPrompt }]
+                }
+            };
+
+            if (useSearchGrounding) {
+                payload.tools = [{ "google_search": {} }];
+            }
+
+            try {
+                const response = await fetchWithRetry(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                
+                if (response.candidates && response.candidates.length > 0 && response.candidates[0].content.parts.length > 0) {
+                    return response.candidates[0].content.parts[0].text;
+                } else {
+                    console.error("No valid response from API.");
+                    return "Sorry, I couldn't process your request at this time. Please try again.";
+                }
+            } catch (error) {
+                console.error("API call failed:", error);
+                return "An error occurred. Please check your internet connection and try again.";
+            }
+        }
+
+        // Main Ask Guru form handler
+        document.getElementById('main-ask-guru-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const question = document.getElementById('main-ai-question').value;
+            const responseContainer = document.getElementById('main-ai-response-container');
+            const responseDiv = document.getElementById('main-ai-response');
+            const loadingIndicator = document.getElementById('main-ai-loading-indicator');
+
+            responseDiv.innerHTML = '';
+            responseContainer.classList.remove('hidden');
+            loadingIndicator.classList.remove('hidden');
+
+            const guruResponse = await callGuruAI(question, true);
+            
+            loadingIndicator.classList.add('hidden');
+            responseDiv.innerHTML = `<p>${guruResponse}</p>`;
+        });
+
+        // Wave Routine Planner form handler
+        document.getElementById('wave-routine-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const waveStage = document.getElementById('wave-stage').value;
+            const desiredPattern = document.getElementById('desired-pattern').value;
+            const hairType = document.getElementById('hair-type').value;
+            const waveGoal = document.getElementById('wave-goal').value;
+
+            const prompt = `I am a ${waveStage} waver with ${hairType} hair. My goal is to get ${desiredPattern} waves. My specific goal is: "${waveGoal}". Please create a personalized daily and weekly routine for me. Format the routine with clear steps and advice.`;
+
+            const responseContainer = document.getElementById('routine-response-container');
+            const responseDiv = document.getElementById('routine-response');
+            const loadingIndicator = document.getElementById('routine-loading-indicator');
+            
+            responseDiv.innerHTML = '';
+            responseContainer.classList.remove('hidden');
+            loadingIndicator.classList.remove('hidden');
+
+            const guruResponse = await callGuruAI(prompt, false); // No search grounding needed for a routine
+
+            loadingIndicator.classList.add('hidden');
+            responseDiv.innerHTML = `<p>${guruResponse}</p>`;
+        });
+
+        // Scalp Analyzer form handler
+        document.getElementById('scalp-analyzer-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const concern = document.getElementById('scalp-issue').value;
+            const history = document.getElementById('scalp-history').value;
+            const prompt = `Analyze a person's scalp health. Their primary concern is "${concern}" and their history/habits are "${history}". Provide a detailed scalp health report, including a health score from 1-100, and give three personalized recommendations.`;
+
+            const responseContainer = document.getElementById('scalp-response-container');
+            const responseDiv = document.getElementById('scalp-response');
+            const loadingIndicator = document.getElementById('scalp-loading-indicator');
+
+            responseDiv.innerHTML = '';
+            responseContainer.classList.remove('hidden');
+            loadingIndicator.classList.remove('hidden');
+
+            const guruResponse = await callGuruAI(prompt, true); // Use search grounding for product recommendations
+            
+            loadingIndicator.classList.add('hidden');
+            responseDiv.innerHTML = `<p>${guruResponse}</p>`;
+        });
+
+        // DIY Formulas form handler
+        document.getElementById('eco-formulas-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const request = document.getElementById('recipe-request').value;
+            const prompt = `Generate a natural, DIY recipe for a hair product based on this request: "${request}". Include a list of ingredients, step-by-step instructions, and a short explanation of how the product helps.`;
+            
+            const responseContainer = document.getElementById('recipes-response-container');
+            const responseDiv = document.getElementById('recipes-response');
+            const loadingIndicator = document.getElementById('recipes-loading-indicator');
+            
+            responseDiv.innerHTML = '';
+            responseContainer.classList.remove('hidden');
+            loadingIndicator.classList.remove('hidden');
+
+            const guruResponse = await callGuruAI(prompt, true); // Use search grounding for ingredients
+
+            loadingIndicator.classList.add('hidden');
+            responseDiv.innerHTML = `<p>${guruResponse}</p>`;
+        });
+
+        // Community Form Submission
+        document.getElementById('wave-tip-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!isAuthReady) {
+                document.getElementById('form-message').textContent = 'Please wait for authentication to complete.';
+                return;
+            }
+            if (!userId) {
+                document.getElementById('form-message').textContent = 'Error: Could not determine user ID.';
+                return;
+            }
+
+            const name = document.getElementById('community-name').value;
+            const content = document.getElementById('wave-content').value;
+            const formMessage = document.getElementById('form-message');
+
+            formMessage.textContent = 'Submitting...';
+
+            try {
+                await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'wave_tips'), {
+                    name: name,
+                    content: content,
+                    userId: userId,
+                    timestamp: serverTimestamp()
+                });
+                formMessage.textContent = 'Tip submitted successfully!';
+                document.getElementById('wave-tip-form').reset();
+            } catch (e) {
+                console.error("Error adding document: ", e);
+                formMessage.textContent = 'Error submitting tip. Please try again.';
+            }
+        });
+
+        // --- General UI and Helper Functions ---
+        
+        // Mobile menu toggle
+        document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        });
+
+        // Generic modal functions
+        function openModal(id) {
+            document.getElementById(id).classList.remove('hidden');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        // Waver Details Modal
+        function showWaverDetails(waverId) {
+            const wavers = {
+                1: { name: "Wave Lord", team: "Team 360", origin: "Brooklyn, NY" },
+                2: { name: "The Crown King", team: "Team Wolf", origin: "Compton, CA" },
+                3: { name: "Smooth Operator", team: "Team 540", origin: "Miami, FL" },
+                4: { name: "The Vortex", team: "Team 720", origin: "Atlanta, GA" },
+                5: { name: "Silky Spinner", team: "Team Silk", origin: "London, UK" },
+                6: { name: "Ripples", team: "Team Drip", origin: "Paris, France" },
+                7: { name: "The Maestro", team: "Team Pro", origin: "Tokyo, Japan" },
+                8: { name: "Swirl", team: "Team Spiral", origin: "Chicago, IL" },
+                9: { name: "Hydro", team: "Team Aqua", origin: "Honolulu, HI" },
+                10: { name: "The Barber", team: "Team Blade", origin: "Los Angeles, CA" },
+            };
+            const waver = wavers[waverId];
+            if (waver) {
+                document.getElementById('waverName').textContent = waver.name;
+                document.getElementById('waverTeam').textContent = `Team: ${waver.team}`;
+                document.getElementById('waverOrigin').textContent = `Origin: ${waver.origin}`;
+                openModal('waverModal');
+            }
+        }
+
+        // Purchase button toast notification
+        function purchaseBrush(brushName) {
+            showToast(`${brushName} purchased! Thanks for your support.`);
+        }
+
+        // Toast notification helper
+        function showToast(message) {
+            const toast = document.getElementById('toast-notification');
+            toast.textContent = message;
+            toast.classList.remove('hidden');
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.classList.add('hidden'), 500);
+            }, 3000);
+        }
+
+        // Initialize Firebase on window load
+        window.onload = setupFirebase;
+    </script>
+</body>
+</html>
+
